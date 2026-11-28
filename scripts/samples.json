@@ -1,0 +1,31 @@
+{
+  "url": {
+    "/api/downloads/youtube/audio": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "/api/downloads/youtube/video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "/api/downloads/instagram": "",
+    "/api/downloads/pinterest": "",
+    "/api/downloads/tiktok": "",
+    "/api/downloads/facebook": "",
+    "/api/downloads/kwai": "",
+    "/api/downloads/twitter": "",
+    "/api/downloads/gdrive": "",
+    "/api/downloads/capcut": "",
+    "/api/downloads/fdroid": "https://f-droid.org/packages/org.fdroid.fdroid/",
+    "/api/downloads/threads": ""
+  },
+  "query": "minecraft",
+  "overrides": {
+    "/api/pesquisas/horoscopo?query=": "leao",
+    "/api/pesquisas/dicionario?query=": "casa",
+    "/api/tools/decodificar?query=": "01001111 01101001",
+    "/api/stalkers/instagram?user=": "instagram",
+    "/api/stalkers/tiktok?user=": "tiktok",
+    "/api/consultas/nome?dados=": "Maria da Silva",
+    "/api/consultas/cpf?dados=": "11144477735",
+    "/api/consultas/telefone?dados=": "11987654321",
+    "/api/consultas/placa?dados=": "ABC1D23",
+    "/api/canvas/musica?titulo=": "",
+    "/api/ias/": "Diga olá em uma frase"
+  },
+  "text": "Poorplix"
+}

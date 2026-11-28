@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Poorplix API's</title>
+<meta name="description" content="Downloads, IAs, pesquisas, canvas e logotipos com uma única API Key.">
+<meta name="author" content="Dev Pedro ☕︎">
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#07070a;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);--tx:#f5f5f7;--mut:#9a9aa5;--a1:#7b68ee;--a2:#00ced1;--a3:#ff1493;--grad:linear-gradient(120deg,var(--a1),var(--a2) 55%,var(--a3))}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;z-index:0;animation:drift 18s ease-in-out infinite alternate}
+.orb.o1{width:420px;height:420px;background:var(--a1);top:-120px;left:-120px}
+.orb.o2{width:360px;height:360px;background:var(--a2);top:40%;right:-140px;animation-delay:-6s}
+.orb.o3{width:320px;height:320px;background:var(--a3);bottom:-120px;left:20%;animation-delay:-11s;opacity:.22}
+@keyframes drift{to{transform:translate3d(60px,40px,0) scale(1.15)}}
+nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(960px,calc(100% - 24px));z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(14,14,18,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.05rem 'Poppins',sans-serif}
+.brand .mug{font-size:1.7rem;line-height:1;font-weight:400;font-variant-emoji:text;font-family:'Noto Sans Symbols','Segoe UI Symbol','DejaVu Sans',sans-serif;color:var(--tx)}
+.brand .code{font:500 .8rem 'JetBrains Mono',monospace;color:var(--mut);margin-left:-2px}
+.links{display:flex;align-items:center;gap:6px}
+.links a{padding:8px 12px;border-radius:10px;font-size:.88rem;color:var(--mut);transition:.2s}
+.links a:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.links .cta{background:#fff;color:#000;font-weight:600}
+.links .cta:hover{background:#e6e6e6;color:#000}
+.hide-m{display:inline-block}
+section{position:relative;z-index:1;padding:90px 20px}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:110px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.8rem;color:var(--mut);margin-bottom:22px}
+.tag b{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e}
+h1{font:800 clamp(2.3rem,6.2vw,4rem)/1.08 'Poppins',sans-serif;letter-spacing:-.02em;margin-bottom:20px}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.sub{color:var(--mut);font-size:1.05rem;max-width:520px;margin-bottom:30px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:14px;font:600 .95rem 'Inter',sans-serif;transition:transform .25s,box-shadow .25s,background .25s;border:1px solid var(--line)}
+.btn.p{background:#fff;color:#000;border-color:#fff;box-shadow:0 10px 40px rgba(123,104,238,.35)}
+.btn.p:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 50px rgba(0,206,209,.4)}
+.btn.s{background:var(--card)}
+.btn.s:hover{background:rgba(255,255,255,.09);transform:translateY(-3px)}
+.metrics{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap}
+.metrics div b{display:block;font:700 1.7rem 'Poppins',sans-serif}
+.metrics div span{font-size:.8rem;color:var(--mut)}
+.stage{perspective:1300px;height:440px;display:flex;align-items:center;justify-content:center}
+.deck{position:relative;width:min(380px,92%);height:340px;transform-style:preserve-3d;transform:rotateX(calc(16deg - var(--p,0)*16deg)) rotateY(calc(-18deg + var(--mx,0)*14deg + var(--p,0)*30deg)) rotateZ(calc(var(--my,0)*-3deg));transition:transform .15s linear}
+.layer{position:absolute;inset:0;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(30,30,40,.92),rgba(12,12,18,.92));box-shadow:0 30px 80px rgba(0,0,0,.6);padding:22px;overflow:hidden;animation:float 6s ease-in-out infinite}
+.layer.l1{transform:translateZ(-70px) translate(30px,30px);opacity:.7}
+.layer.l2{transform:translateZ(0);animation-delay:-2s}
+.layer.l3{inset:auto -26px -34px auto;width:230px;height:auto;transform:translateZ(90px);animation-delay:-4s;background:linear-gradient(160deg,rgba(123,104,238,.35),rgba(20,20,30,.95))}
+@keyframes float{50%{translate:0 -12px}}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ff5f56}
+.dots i:nth-child(2){background:#ffbd2e}
+.dots i:nth-child(3){background:#27c93f}
+pre{font:400 .78rem/1.7 'JetBrains Mono',monospace;color:#c9c9d6;white-space:pre-wrap;word-break:break-all}
+pre .k{color:var(--a2)}pre .s{color:#f9a8d4}pre .n{color:#a5b4fc}
+.keyrow{font:500 .8rem 'JetBrains Mono',monospace;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;color:#e5e5ee}
+.l3 small{color:var(--mut);font-size:.72rem}
+.sec-h{text-align:center;max-width:640px;margin:0 auto 46px}
+.sec-h span{display:block;font-size:.82rem;color:var(--a2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.sec-h h2{font:700 clamp(1.7rem,4.5vw,2.6rem)/1.15 'Poppins',sans-serif;margin-bottom:12px}
+.sec-h p{color:var(--mut)}
+[data-r]{opacity:0;transform:perspective(900px) rotateX(24deg) translateY(50px) scale(.96);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+[data-r].in{opacity:1;transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;perspective:1100px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;overflow:hidden;transform-style:preserve-3d;transition:border-color .3s}
+.card:hover{border-color:rgba(255,255,255,.28)}
+.card::after{content:'';position:absolute;inset:0;background:radial-gradient(260px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.1),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::after{opacity:1}
+.card .ic{width:46px;height:46px;border-radius:14px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:18px;transform:translateZ(40px);box-shadow:0 10px 30px rgba(123,104,238,.4)}
+.card h3{font:600 1.05rem 'Poppins',sans-serif;margin-bottom:8px;transform:translateZ(24px)}
+.card p{color:var(--mut);font-size:.9rem;transform:translateZ(12px)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;perspective:1100px}
+.step{counter-increment:s}
+.step::before{content:'0' counter(s);position:absolute;top:14px;right:22px;font:800 3rem 'Poppins',sans-serif;color:rgba(255,255,255,.07)}
+.mq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);display:flex;flex-direction:column;gap:14px;perspective:900px}
+.track{display:flex;gap:14px;width:max-content;animation:run 38s linear infinite}
+.mq .track:nth-child(2){animation-direction:reverse;animation-duration:46s}
+.chip{display:flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap;font-size:.92rem}
+.chip i{color:var(--a2)}
+.chip em{font-style:normal;color:var(--mut);font-size:.78rem}
+@keyframes run{to{transform:translateX(-50%)}}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;perspective:1200px}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px;transform-style:preserve-3d;transition:border-color .3s}
+.plan.pop{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:1px solid transparent}
+.plan.pop::before{content:'Mais popular';position:absolute;top:-12px;left:24px;background:var(--grad);color:#fff;font-size:.72rem;font-weight:600;padding:4px 12px;border-radius:999px}
+.plan h3{font:600 1.1rem 'Poppins',sans-serif;margin-bottom:12px}
+.price{font:800 2.2rem 'Poppins',sans-serif;margin-bottom:4px}
+.price small{font:400 .85rem 'Inter',sans-serif;color:var(--mut)}
+.plan ul{list-style:none;margin:20px 0 26px}
+.plan li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.92rem;color:#d6d6de}
+.plan li i{color:#22c55e;font-size:.75rem}
+.plan .btn{width:100%;justify-content:center}
+.faq{max-width:720px;margin:0 auto}
+.fi{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.fq{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:none;border:none;color:var(--tx);font:500 .98rem 'Inter',sans-serif;cursor:pointer;text-align:left}
+.fq i{transition:transform .3s;color:var(--mut);font-size:.8rem}
+.fi.open .fq i{transform:rotate(180deg)}
+.fans{max-height:0;overflow:hidden;padding:0 20px;color:var(--mut);font:italic 400 .86rem/1.7 'Inter',sans-serif;text-transform:none;letter-spacing:normal;transition:max-height .35s ease,padding .35s ease}
+.fi.open .fans{max-height:260px;padding:0 20px 18px}
+.final{text-align:center}
+.final .box{padding:60px 24px;border-radius:30px;border:1px solid var(--line);background:radial-gradient(600px circle at 50% 0,rgba(123,104,238,.25),transparent 70%),var(--card)}
+.final h2{font:700 clamp(1.7rem,4.5vw,2.6rem)/1.15 'Poppins',sans-serif;margin-bottom:14px}
+.final p{color:var(--mut);margin-bottom:26px}
+footer{position:relative;z-index:1;padding:40px 20px 50px;border-top:1px solid var(--line);color:var(--mut);font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer a:hover{color:var(--tx)}
+footer .fl{display:flex;gap:18px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;text-align:center}.sub{margin-inline:auto}.btns,.metrics{justify-content:center}.stage{height:380px;margin-top:10px}.hide-m{display:none}.layer.l3{right:-8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-r]{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<nav>
+  <a class="brand" href="/"><span class="mug">☕︎</span><span>Poorplix API's</span><span class="code">&lt;/&gt;</span></a>
+  <div class="links">
+    <a class="hide-m" href="#recursos">Recursos</a>
+    <a class="hide-m" href="#planos">Planos</a>
+    <a class="hide-m" href="#faq">FAQ</a>
+    <a class="cta" href="/login">Entrar</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="tag"><b></b>Online e pronta para usar</div>
+      <h1>Uma única chave para <span class="g">todas as APIs</span> dos seus bots</h1>
+      <p class="sub">Downloads, inteligência artificial, pesquisas, canvas e logotipos. Crie sua conta, pegue sua API Key e comece a fazer requests em minutos.</p>
+      <div class="btns">
+        <a class="btn p" href="/login">Criar conta grátis <i class="fas fa-arrow-right"></i></a>
+        <a class="btn s" href="#planos">Ver planos</a>
+      </div>
+      <div class="metrics">
+        <div><b id="mCats">0</b><span>categorias</span></div>
+        <div><b id="mRoutes">0</b><span>rotas</span></div>
+        <div><b>1</b><span>chave para tudo</span></div>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="deck">
+        <div class="layer l1"></div>
+        <div class="layer l2">
+          <div class="dots"><i></i><i></i><i></i></div>
+<pre><span class="k">GET</span> /api/downloads/tiktok
+<span class="n">x-api-key</span>: <span class="s">px_••••••••</span>
+
+{
+  <span class="n">"success"</span>: <span class="k">true</span>,
+  <span class="n">"resultado"</span>: {
+    <span class="n">"titulo"</span>: <span class="s">"..."</span>,
+    <span class="n">"video_url"</span>: <span class="s">"https://..."</span>
+  }
+}</pre>
+        </div>
+        <div class="layer l3"><small>Sua API Key</small><div class="keyrow">px_••••••••••••••••</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recursos">
+  <div class="wrap">
+    <div class="sec-h" data-r><span>Recursos</span><h2>Tudo o que seu bot precisa em um só lugar</h2><p>Pare de manter dezenas de scrapers e integrações. Use uma API só e foque no seu projeto.</p></div>
+    <div class="grid">
+      <div class="card tilt" data-r style="--d:.0s"><div class="ic"><i class="fas fa-download"></i></div><h3>Downloads</h3><p>YouTube, TikTok, Instagram, Facebook, Twitter, Kwai e mais, direto das fontes originais.</p></div>
+      <div class="card tilt" data-r style="--d:.1s"><div class="ic"><i class="fas fa-robot"></i></div><h3>Inteligência artificial</h3><p>Modelos de IA servidos pela NVIDIA, prontos para responder no seu bot.</p></div>
+      <div class="card tilt" data-r style="--d:.2s"><div class="ic"><i class="fas fa-palette"></i></div><h3>Canvas e logotipos</h3><p>Cards de música e dezenas de logotipos gerados na hora, com link público.</p></div>
+      <div class="card tilt" data-r style="--d:.3s"><div class="ic"><i class="fas fa-magnifying-glass"></i></div><h3>Pesquisas e ferramentas</h3><p>Pinterest, dicionário, letras, horóscopo, Morse, binário e muito mais.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-h" data-r><span>Como funciona</span><h2>Comece em três passos</h2></div>
+    <div class="steps">
+      <div class="card step tilt" data-r style="--d:0s"><div class="ic"><i class="fas fa-user-plus"></i></div><h3>Crie sua conta</h3><p>Com usuário, e-mail e senha, ou entrando com o Google.</p></div>
+      <div class="card step tilt" data-r style="--d:.1s"><div class="ic"><i class="fas fa-key"></i></div><h3>Receba sua API Key</h3><p>Ela é gerada na hora, só sua, e você pode renovar ou revogar quando quiser.</p></div>
+      <div class="card step tilt" data-r style="--d:.2s"><div class="ic"><i class="fas fa-bolt"></i></div><h3>Faça requests</h3><p>Envie a chave no header x-api-key e use qualquer rota da documentação.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-h" data-r><span>Categorias</span><h2>Rotas para todo tipo de projeto</h2></div>
+    <div class="mq" id="mq" data-r></div>
+  </div>
+</section>
+
+<section id="planos">
+  <div class="wrap">
+    <div class="sec-h" data-r><span>Planos</span><h2>Todos os planos com acesso a todos os recursos</h2><p>Requests e dias de cada novo plano são somados ao que você já tem.</p></div>
+    <div class="plans" id="plans"></div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-h" data-r><span>FAQ</span><h2>Perguntas frequentes</h2></div>
+    <div class="faq" id="faqList" data-r></div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="box" data-r>
+      <h2>Pronto para turbinar seu bot?</h2>
+      <p>Crie sua conta e receba sua API Key agora mesmo.</p>
+      <a class="btn p" href="/login">Começar agora <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Poorplix API's · Desenvolvido por Dev Pedro ☕︎</span>
+    <div class="fl"><a href="mailto:pedromsqta1@gmail.com">pedromsqta1@gmail.com</a><a href="https://github.com/PedroMsqta" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+</footer>
+
+<script src="rotas.js?v=4"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const cats = (typeof apiData !== 'undefined' && apiData.categories) || [];
+  const total = cats.reduce((s, c) => s + c.routes.length, 0);
+  const count = (el, to) => {
+    if (still || !to) { el.textContent = to; return; }
+    const t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  count($('#mCats'), cats.length);
+  count($('#mRoutes'), total);
+
+  const mq = $('#mq');
+  if (cats.length) {
+    const row = (list) => {
+      const track = mk('div', 'track');
+      [...list, ...list].forEach(c => {
+        const chip = mk('div', 'chip');
+        chip.append(mk('i', c.icon), document.createTextNode(c.name + ' '), mk('em', null, `${c.routes.length} rotas`));
+        track.append(chip);
+      });
+      return track;
+    };
+    const half = Math.ceil(cats.length / 2);
+    mq.append(row(cats.slice(0, half)), row(cats.slice(half).length ? cats.slice(half) : cats));
+  }
+
+  const FAQ = [
+    ['Algum recurso deixou de funcionar, o que eu faço?', 'Os recursos dependem dos sites originais, que mudam com frequência. Se algo parar, fale com o criador pelo e-mail do rodapé.'],
+    ['Os requests acumulam?', 'Sim. Ao contratar um novo plano, os requests e os dias são somados ao que você ainda tem.'],
+    ['Como funciona o pagamento?', 'Você escolhe o plano no painel e o pagamento é confirmado pelo administrador. Depois disso o saldo e a validade são atualizados.'],
+    ['Posso renovar minha API Key?', 'Pode. No painel você renova ou revoga a chave quando quiser. A anterior para de funcionar na hora e seu plano continua igual.']
+  ];
+  const fl = $('#faqList');
+  FAQ.forEach(([q, a]) => {
+    const item = mk('div', 'fi');
+    const b = mk('button', 'fq');
+    b.append(mk('span', null, q), mk('i', 'fas fa-chevron-down'));
+    b.addEventListener('click', () => { const o = item.classList.contains('open'); fl.querySelectorAll('.fi').forEach(i => i.classList.remove('open')); if (!o) item.classList.add('open'); });
+    item.append(b, mk('div', 'fans', a));
+    fl.append(item);
+  });
+
+  const box = $('#plans');
+  fetch('/api/plans').then(r => r.json()).then(({ planos }) => {
+    if (!planos || !planos.length) { box.append(mk('p', null, 'Os planos serão divulgados em breve.')); return; }
+    planos.forEach((p, i) => {
+      const card = mk('div', `plan tilt${planos.length > 1 && i === Math.floor(planos.length / 2) ? ' pop' : ''}`);
+      card.dataset.r = '';
+      card.style.setProperty('--d', `${i * 0.1}s`);
+      const price = mk('div', 'price', p.price_cents == null ? 'Sob consulta' : `R$ ${(p.price_cents / 100).toFixed(2).replace('.', ',')}`);
+      price.append(mk('small', null, ` / ${p.days} dias`));
+      const ul = mk('ul');
+      [`${p.requests.toLocaleString('pt-BR')} requests`, 'Acesso a todos os recursos', 'Requests e dias acumulam'].forEach(t => { const li = mk('li'); li.append(mk('i', 'fas fa-check'), document.createTextNode(t)); ul.append(li); });
+      const a = mk('a', 'btn p', 'Selecionar'); a.href = '/login';
+      card.append(mk('h3', null, p.name), price, ul, a);
+      box.append(card);
+      watch(card);
+    });
+  }).catch(() => box.append(mk('p', null, 'Não foi possível carregar os planos.')));
+
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  function watch(el) { tilt(el); io.observe(el); }
+  document.querySelectorAll('[data-r]').forEach(el => { if (!el.classList.contains('plan')) io.observe(el); });
+  document.querySelectorAll('.tilt').forEach(tilt);
+
+  function tilt(el) {
+    if (still || el.__t) return;
+    el.__t = true;
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.transition = 'transform .08s linear, opacity .9s';
+      el.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 14}deg) rotateY(${(x - 0.5) * 16}deg) translateZ(10px)`;
+      el.style.setProperty('--gx', `${x * 100}%`);
+      el.style.setProperty('--gy', `${y * 100}%`);
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transition = 'transform .6s cubic-bezier(.2,.7,.2,1), opacity .9s';
+      el.style.transform = '';
+    });
+  }
+
+  const hero = $('#top'), stage = $('#stage');
+  let mx = 0, my = 0, raf = 0;
+  const paint = () => {
+    raf = 0;
+    const p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.8)));
+    stage.style.setProperty('--p', p.toFixed(3));
+    stage.style.setProperty('--mx', mx.toFixed(3));
+    stage.style.setProperty('--my', my.toFixed(3));
+    stage.firstElementChild.style.setProperty('--p', p.toFixed(3));
+    stage.firstElementChild.style.setProperty('--mx', mx.toFixed(3));
+    stage.firstElementChild.style.setProperty('--my', my.toFixed(3));
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  if (!still) {
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - 0.5) * 2; my = (e.clientY / innerHeight - 0.5) * 2; queue(); });
+    addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; mx = Math.max(-1, Math.min(1, e.gamma / 30)); my = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); queue(); });
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Poorplix API's</title>
+    <meta name="author" content="Dev Pedro ☕︎">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+    <div class="app-wrap" style="max-width: 1200px;">
+        <div class="app-top">
+            <h1>Administração</h1>
+            <nav>
+                <a class="btn" href="/app"><i class="fas fa-arrow-left"></i> Painel</a>
+                <button class="btn" data-tab="users">Usuários</button>
+                <button class="btn" data-tab="purchases">Compras</button>
+                <button class="btn" data-tab="plans">Planos</button>
+                <button class="btn" data-tab="audit">Auditoria</button>
+            </nav>
+        </div>
+        <div id="content"></div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+    (function () {
+        const { h, api, toast, modal, askReason, fmtDate } = window.PX;
+        const content = document.getElementById('content');
+        let me = null;
+
+        const isOwner = () => me && me.role === 'owner';
+        const table = (headers, rows) => h('div', { class: 'table-wrap' }, h('table', {},
+            h('thead', {}, h('tr', {}, headers.map(t => h('th', {}, t)))),
+            h('tbody', {}, rows.map(r => h('tr', {}, r.map(c => h('td', {}, c)))))));
+        const btn = (label, fn, cls = '') => h('button', { class: `btn ${cls}`, style: 'padding:6px 10px;font-size:0.8rem', onclick: fn }, label);
+        const badge = (text, kind) => h('span', { class: `badge ${kind}` }, text);
+
+        async function act(fn, okMsg) {
+            try { await fn(); toast(okMsg); show(current); } catch (e) { toast(e.message, true); }
+        }
+
+        function adjustModal(u) {
+            const rq = h('input', { class: 'field', type: 'number', placeholder: 'Requests (+/-)', value: '0' });
+            const dy = h('input', { class: 'field', type: 'number', placeholder: 'Dias (+/-)', value: '0' });
+            const why = h('input', { class: 'field', placeholder: 'Motivo' });
+            let close;
+            close = modal(h('div', { class: 'modal' }, h('h3', {}, `Ajustar ${u.username}`), rq, dy, why,
+                h('div', { class: 'actions' },
+                    h('button', { class: 'btn primary', onclick: () => { close(); act(() => api(`/api/admin/users/${u.id}/adjust`, 'POST', { requests: rq.value, days: dy.value, reason: why.value }), 'Conta ajustada'); } }, 'Aplicar'),
+                    h('button', { class: 'btn', onclick: () => close() }, 'Cancelar'))));
+        }
+
+        async function revealKey(u) {
+            try {
+                const r = await api(`/api/admin/users/${u.id}/key/reveal`, 'POST');
+                modal(h('div', { class: 'modal' }, h('h3', {}, `Chave de ${u.username}`), h('div', { class: 'key-box', style: 'white-space:normal;word-break:break-all' }, r.key || 'sem chave ativa'),
+                    h('p', { style: 'margin-top:10px' }, 'Esta consulta foi registrada na auditoria.')));
+            } catch (e) { toast(e.message, true); }
+        }
+
+        async function users(q = '') {
+            const { usuarios } = await api(`/api/admin/users?q=${encodeURIComponent(q)}`);
+            const search = h('input', { class: 'field', placeholder: 'Buscar usuário ou e-mail e pressione Enter', value: q, onkeydown: (e) => { if (e.key === 'Enter') users(e.target.value).then(r => content.replaceChildren(r)); } });
+            const rows = usuarios.map(u => [
+                String(u.id), u.username, u.email, u.role,
+                badge(u.status === 'active' ? 'ativo' : 'suspenso', u.status === 'active' ? 'ok' : 'bad'),
+                u.chave_prefixo ? `${u.chave_prefixo}••••` : '—',
+                `${u.disponiveis ?? 0} / ${u.utilizadas ?? 0}`,
+                u.expires_at > Date.now() ? fmtDate(u.expires_at) : '—',
+                h('div', { class: 'actions', style: 'margin:0' },
+                    btn('Revogar', async () => { const r = await askReason('Revogar chave', u.username, 'Revogar', true); if (r) act(() => api(`/api/admin/users/${u.id}/key/revoke`, 'POST', r), 'Chave revogada'); }, 'danger'),
+                    btn('Renovar', async () => { const r = await askReason('Renovar chave', u.username, 'Renovar'); if (r) act(() => api(`/api/admin/users/${u.id}/key/renew`, 'POST', r), 'Chave renovada'); }),
+                    u.status === 'active'
+                        ? btn('Suspender', async () => { const r = await askReason('Suspender usuário', u.username, 'Suspender', true); if (r) act(() => api(`/api/admin/users/${u.id}/suspend`, 'POST', r), 'Usuário suspenso'); }, 'danger')
+                        : btn('Reativar', () => act(() => api(`/api/admin/users/${u.id}/reactivate`, 'POST', {}), 'Usuário reativado')),
+                    btn('Uso', async () => { const r = await api(`/api/admin/users/${u.id}/usage`); modal(h('div', { class: 'modal', style: 'max-width:640px' }, h('h3', {}, `Uso de ${u.username}`), table(['Rota', 'Status', 'Data'], r.uso.map(x => [x.route, String(x.status), fmtDate(x.created_at)])))); }),
+                    ...(isOwner() ? [btn('Ajustar', () => adjustModal(u)), btn('Ver chave', () => revealKey(u))] : []))
+            ]);
+            return h('div', { class: 'card' }, search, table(['ID', 'Usuário', 'E-mail', 'Papel', 'Status', 'Chave', 'Disp./Usadas', 'Expira', 'Ações'], rows));
+        }
+
+        async function purchases() {
+            const { compras } = await api('/api/admin/purchases');
+            const kind = { confirmed: 'ok', pending: 'wait', cancelled: 'bad' };
+            return h('div', { class: 'card' }, table(['ID', 'Usuário', 'Plano', 'Requests', 'Dias', 'Status', 'Data', 'Ações'],
+                compras.map(c => [String(c.id), c.username, c.plan_name, `+${c.requests}`, `+${c.days}`, badge(c.status, kind[c.status]), fmtDate(c.created_at),
+                    c.status === 'pending' && isOwner() ? h('div', { class: 'actions', style: 'margin:0' },
+                        btn('Confirmar pagamento', () => act(() => api(`/api/admin/purchases/${c.id}/confirm`, 'POST', {}), 'Compra confirmada e saldo somado')),
+                        btn('Cancelar', () => act(() => api(`/api/admin/purchases/${c.id}/cancel`, 'POST', {}), 'Compra cancelada'), 'danger')) : '—'])));
+        }
+
+        async function plans() {
+            if (!isOwner()) return h('div', { class: 'card' }, 'Somente o proprietário gerencia planos.');
+            const { planos } = await api('/api/admin/plans');
+            const name = h('input', { class: 'field', placeholder: 'Nome' });
+            const rq = h('input', { class: 'field', type: 'number', placeholder: 'Requests' });
+            const dy = h('input', { class: 'field', type: 'number', placeholder: 'Dias' });
+            const pr = h('input', { class: 'field', type: 'number', placeholder: 'Preço em centavos (opcional)' });
+            return h('div', { class: 'card' },
+                table(['ID', 'Nome', 'Requests', 'Dias', 'Preço (centavos)', 'Ativo', ''],
+                    planos.map(p => [String(p.id), p.name, String(p.requests), String(p.days), p.price_cents == null ? '—' : String(p.price_cents), p.active ? 'sim' : 'não',
+                        btn(p.active ? 'Desativar' : 'Ativar', () => act(() => api(`/api/admin/plans/${p.id}`, 'PATCH', { active: !p.active }), 'Plano atualizado'))])),
+                h('h2', { style: 'margin-top:18px' }, 'Novo plano'), name, rq, dy, pr,
+                h('button', { class: 'btn primary', onclick: () => act(() => api('/api/admin/plans', 'POST', { name: name.value, requests: rq.value, days: dy.value, price_cents: pr.value === '' ? null : pr.value }), 'Plano criado') }, 'Criar plano'));
+        }
+
+        async function auditTab() {
+            const { registros } = await api('/api/admin/audit');
+            return h('div', { class: 'card' }, table(['Data', 'Ator', 'Ação', 'Alvo', 'Detalhes'],
+                registros.map(r => [fmtDate(r.created_at), r.ator || '—', r.action, r.alvo || '—', r.details || ''])));
+        }
+
+        const tabs = { users, purchases, plans, audit: auditTab };
+        let current = 'users';
+
+        async function show(tab) {
+            current = tab;
+            try { content.replaceChildren(await tabs[tab]()); } catch (e) { toast(e.message, true); }
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+
+        api('/api/auth/me').then(r => {
+            me = r.usuario;
+            if (!['owner', 'admin'].includes(me.role)) { location.href = '/app'; return; }
+            show('users');
+        }).catch(() => { location.href = '/login'; });
+    })();
+    </script>
+</body>
+</html>

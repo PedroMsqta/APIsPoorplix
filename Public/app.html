@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Poorplix API's</title>
+    <meta name="description" content="Dashboard completo com várias Api's gratuitas">
+    <meta name="keywords" content="API, dashboard, gerenciamento, desenvolvimento">
+    <meta name="author" content="Dev Pedro ☕︎">
+    
+    <meta property="og:title" content="Poorplix API's">
+    <meta property="og:description" content="Dashboard completo com várias Api's gratuitas">
+    <meta property="og:type" content="website">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Poorplix API's">
+    <meta name="twitter:description" content="Dashboard completo com várias Api's gratuitas">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="app.css?v=3">
+    <link rel="stylesheet" href="sidebar.css?v=4">
+</head>
+<body class="has-sidebar">
+    <button class="sb-toggle" id="sbToggle" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+
+    <div class="sb-overlay" id="sbOverlay"></div>
+
+    <aside class="sb" id="sb">
+        <div class="sb-head">
+            <span class="sb-logo">☕︎</span>
+            <span class="sb-brand">Poorplix API's <small>&lt;/&gt;</small></span>
+        </div>
+        <nav class="sb-nav" id="sbNav"></nav>
+        <div class="sb-user-wrap">
+            <div class="sb-user-menu" id="sbUserMenu"></div>
+            <button class="sb-user" id="sbUser">
+                <span class="sb-avatar"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                <span class="sb-user-info"><b id="sbName">...</b><small id="sbEmail"></small></span>
+                <svg class="sb-ud" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <div class="welcome-message">
+            <h1>Poorplix API's</h1>
+            <p>Escolha uma rota no menu lateral para ver o endereço da API</p>
+            <div class="api-url" id="currentApiUrl">
+                Aguardando seleção...
+            </div>
+        </div>
+
+        <div id="panelMount"></div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="containers">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <div>
+                        <h3>Rotas por Categoria</h3>
+                        <p>Distribuição de endpoints por categoria</p>
+                    </div>
+                </div>
+                <canvas id="routesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="rotas.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+    <script src="panel.js?v=3"></script>
+    <script src="functions.js?v=3"></script>
+    <script src="sidebar.js?v=3"></script>
+</body>
+</html>
